@@ -24,23 +24,26 @@ button.p{background:var(--brand);border-color:var(--brand);color:#fff}button.p:h
 button.d{color:var(--danger);border-color:#f0c6c2}button.d:hover:not(:disabled){background:#fff3f2}
 .bar{display:flex;flex-wrap:wrap;gap:10px}.hint,p.note{font-size:13px;color:var(--mute);margin:0 0 16px}p.note{margin:14px 0 0}
 table,tbody{display:block;width:100%}
-#rows tr{display:grid;grid-template-columns:30px minmax(0,1fr) 84px;grid-template-areas:"no reg mark" "no words mark" "act act act";column-gap:10px;align-items:center;padding:14px 0;border-top:1px solid var(--line)}
-#rows td{display:block;padding:0}
-#rows td:nth-child(1){grid-area:no;color:var(--mute);font-size:13px}
-#rows td:nth-child(2){grid-area:reg;font-weight:700;letter-spacing:.02em;overflow-wrap:anywhere;align-self:end}
-#rows td:nth-child(3){grid-area:mark}#rows td:nth-child(3) input{margin:0;text-align:center;font-size:20px;font-weight:700}
-#rows td:nth-child(4){grid-area:words;min-height:22px;color:var(--brand2);font-size:14px;align-self:start}
-#rows td:nth-child(5){grid-area:act;display:flex;justify-content:flex-end;gap:6px;margin-top:8px}
-#rows button{min-height:36px;padding:5px 12px;font-size:13px;font-weight:500}
+#rows tr{display:grid;grid-template-columns:30px minmax(0,1fr) 84px 52px 64px;column-gap:10px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}
+#rows td{display:block;padding:0;grid-row:1}#rows td[hidden]{display:none!important}
+#rows td:nth-child(1){grid-column:1;grid-row:1/3;color:var(--mute);font-size:13px}
+#rows td:nth-child(2){grid-column:2;font-weight:700;overflow-wrap:anywhere;align-self:end}
+#rows td:nth-child(3){grid-column:3;grid-row:1/3}#rows td:nth-child(3) input{margin:0;min-height:48px;padding:4px;text-align:center;font-size:21px;font-weight:700}
+#rows td:nth-child(4){grid-column:2;grid-row:2;min-height:20px;color:var(--brand2);font-size:13px;line-height:1.3;align-self:start}
+#rows td:nth-child(5){grid-column:4;grid-row:1/3}#rows td:nth-child(6){grid-column:5;grid-row:1/3}
+#rows td:nth-child(7){grid-column:1/-1;grid-row:3;display:flex;flex-wrap:wrap;justify-content:flex-end;gap:8px;margin-top:10px;padding:10px;background:#f6f8fd;border-radius:10px}
+#rows button{width:100%;min-height:48px;padding:4px;font-size:14px}#rows td:nth-child(7) button{width:auto;min-height:40px;padding:6px 12px;font-size:13px}
+#rows button.ab.on{background:#b45309;border-color:#b45309;color:#fff}
 input.bad{border-color:var(--danger)!important;background:#fff1f0}
 .pager{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:16px 0;font-size:14px;color:var(--mute)}
 #sum{background:#eef3ff;border-radius:10px;padding:14px;font-weight:600;color:var(--brand);margin-bottom:14px;text-align:center}
 #pdf{width:100%;min-height:52px;font-size:17px}
-@media (min-width:700px){
-#rows tr{grid-template-columns:34px 130px minmax(0,1fr) 84px auto;grid-template-areas:"no reg words mark act";padding:10px 0}
-#rows td:nth-child(2),#rows td:nth-child(4){align-self:center}#rows td:nth-child(5){margin:0}}
 @media (max-width:520px){
-.g{grid-template-columns:1fr}.bar button{flex:1 1 100%}#rows td:nth-child(5) button{flex:1;padding:5px 4px}.pager button{padding:8px 12px}}
+main{padding-left:8px;padding-right:8px}section{padding:16px 12px}
+.g{grid-template-columns:1fr}.bar button{flex:1 1 100%}.pager button{padding:8px 12px}
+#rows tr{grid-template-columns:minmax(0,1fr) 64px 44px 50px;column-gap:6px}
+#rows td:nth-child(1){display:none}#rows td:nth-child(2){grid-column:1;font-size:14px}#rows td:nth-child(3){grid-column:2}#rows td:nth-child(4){grid-column:1}
+#rows td:nth-child(5){grid-column:3}#rows td:nth-child(6){grid-column:4}#rows td:nth-child(7) button{flex:1 1 auto}}
 </style></head><body><header><h1>Mark Entry &amp; Mark Sheet</h1><p>Enter marks and download the PDF</p></header><main>
 <section><h2><b>1</b>Examination details</h2><div class="g">
 <label>Teacher name<input id="teacher"></label>
@@ -52,14 +55,13 @@ input.bad{border-color:var(--danger)!important;background:#fff1f0}
 <label>Course code<input id="code"></label>
 <label>Course name<input id="cname"></label>
 <label>Maximum mark<input id="max" inputmode="numeric" placeholder="optional"></label>
-<label>Copy type<select id="copy"><option>ORIGINAL</option><option>DUPLICATE</option></select></label>
 </div><p id="exam"></p></section>
 <section><h2><b>2</b>Register numbers</h2>
 <label>Upload an Excel file (.xlsx), CSV, PDF or photo of printed numbers (PDF and photos need internet)<input type="file" id="file" accept=".xlsx,.csv,.txt,.pdf,image/*"></label>
 <div id="status" role="status"></div><img id="preview" alt="Uploaded register number list" hidden>
 <label>Check photo results here, or paste, one per line<textarea id="paste" rows="6"></textarea></label>
 <div class="bar"><button class="p" id="add">Add these numbers</button></div></section>
-<section><h2><b>3</b>Marks</h2><p class="hint">Press Enter, Tab or Down arrow for the next student.</p>
+<section><h2><b>3</b>Marks</h2><p class="hint">Type the mark, then press Next or Enter. Tap AB for absent (tap again to undo). Tap Edit to correct or delete.</p>
 <table><tbody id="rows"></tbody></table>
 <div class="pager"><button id="prev">&larr; Previous</button><span id="pageinfo"></span><button id="next">Next &rarr;</button></div>
 <div id="sum"></div><button class="p" id="pdf">Download PDF</button>
@@ -67,7 +69,7 @@ input.bad{border-color:var(--danger)!important;background:#fff1f0}
 <section><h2>Manage data</h2><div class="bar"><button class="p" id="nextcourse">Next course</button><button class="d" id="nomarks">Delete all marks</button><button class="d" id="clear">Delete all register numbers and marks</button><button class="d" id="wipe">Clear everything</button></div></section>
 </main>
 <script>
-const $=id=>document.getElementById(id),F=['teacher','date','qp','sem','month','year','code','cname','max','copy'],PER=25,KEY='markEntry';
+const $=id=>document.getElementById(id),F=['teacher','date','qp','sem','month','year','code','cname','max'],PER=25,KEY='markEntry';
 const W=['Zero','One','Two','Three','Four','Five','Six','Seven','Eight','Nine'];
 let list=[];
 const today=()=>{const d=new Date();return new Date(d-d.getTimezoneOffset()*6e4).toISOString().slice(0,10)};
@@ -83,17 +85,23 @@ const pages=()=>Math.max(1,Math.ceil(list.length/SIZE));
 function summary(){$('exam').textContent=$('sem').value?`Heading: ${$('sem').value} Degree Examination ${$('month').value} ${$('year').value}`:'';
  const done=list.filter(r=>r.m!==''&&valid(r.m)).length,part=list.slice(page*SIZE,(page+1)*SIZE);
  $('sum').textContent=`Students: ${list.length} | Entered: ${done} | This page total: ${total(part)} | Total marks: ${total(list)}`;
- document.querySelectorAll('#rows tr').forEach((tr,i)=>{tr.querySelector('input').classList.toggle('bad',!valid(part[i].m));tr.cells[3].textContent=words(part[i].m)})}
+ document.querySelectorAll('#rows tr').forEach((tr,i)=>{tr.querySelector('input').classList.toggle('bad',!valid(part[i].m));tr.querySelector('.ab').classList.toggle('on',part[i].m==='AB');tr.cells[3].textContent=words(part[i].m)})}
 function go(n,last){page=n;render();const a=document.querySelectorAll('#rows input'),el=a[last?a.length-1:0];el?.focus();el?.select()}
 function render(){page=Math.max(0,Math.min(page,pages()-1));$('rows').textContent='';
  list.slice(page*SIZE,(page+1)*SIZE).forEach((r,i)=>{const n=page*SIZE+i,tr=$('rows').insertRow();tr.insertCell().textContent=n+1;tr.insertCell().textContent=r.r;
- const inp=document.createElement('input');inp.value=r.m;inp.inputMode='numeric';inp.enterKeyHint='next';inp.setAttribute('aria-label','Mark for '+r.r);tr.insertCell().append(inp);tr.insertCell();
+ const inp=document.createElement('input');inp.value=r.m;inp.inputMode='numeric';inp.maxLength=3;inp.placeholder='–';inp.onfocus=()=>inp.select();inp.enterKeyHint='next';inp.setAttribute('aria-label','Mark for '+r.r);tr.insertCell().append(inp);tr.insertCell();
  inp.oninput=()=>{r.m=inp.value.trim().toUpperCase();summary();save()};
  inp.onkeydown=e=>{const down=e.key==='Enter'||e.key==='ArrowDown'||(e.key==='Tab'&&!e.shiftKey),up=e.key==='ArrowUp'||(e.key==='Tab'&&e.shiftKey);if(!down&&!up)return;
   const next=(down?tr.nextElementSibling:tr.previousElementSibling)?.querySelector('input');
   if(next){e.preventDefault();next.focus();next.select()}else if(down&&page<pages()-1){e.preventDefault();go(page+1)}else if(up&&page>0){e.preventDefault();go(page-1,true)}else if(e.key!=='Tab')e.preventDefault()};
- const x=document.createElement('button');x.textContent='Remove';x.className='d';x.onclick=()=>{if(confirm('Delete '+r.r+' and its mark?')){list.splice(n,1);render();save()}};const cell=tr.insertCell();x.textContent='Delete student';
- const m=document.createElement('button');m.textContent='Delete mark';m.onclick=()=>{r.m='';inp.value='';summary();save();inp.focus()};const ab=document.createElement('button');ab.textContent='Absent';ab.onclick=()=>{r.m=inp.value='AB';summary();save()};cell.append(ab,m,x)});
+ const x=document.createElement('button');x.textContent='Remove';x.className='d';x.onclick=()=>{if(confirm('Delete '+r.r+' and its mark?')){list.splice(n,1);render();save()}};const abCell=tr.insertCell(),editCell=tr.insertCell();
+ const btn=(text,cls,fn)=>{const e=document.createElement('button');e.type='button';e.textContent=text;e.className=cls;e.onclick=fn;return e};
+ const ab=btn('AB','ab',()=>{r.m=inp.value=r.m==='AB'?'':'AB';summary();save()});ab.setAttribute('aria-label','Mark '+r.r+' absent');abCell.append(ab);
+ const menu=tr.insertCell();menu.hidden=true;
+ const edit=btn('Edit','edit',()=>{menu.hidden=!menu.hidden;edit.setAttribute('aria-expanded',!menu.hidden)});edit.setAttribute('aria-expanded','false');editCell.append(edit);
+ x.textContent='Delete student';
+ menu.append(btn('Change register no.','',()=>{const v=prompt('Correct register number',r.r);if(v===null)return;const reg=norm(v);if(reg.length!==10)return alert('Register number must be 10 characters.');if(list.some(o=>o!==r&&o.r===reg))return alert(reg+' is already in the list.');r.r=reg;order();page=Math.floor(list.indexOf(r)/SIZE);render();save()}),
+  btn('Delete mark','',()=>{r.m=inp.value='';menu.hidden=true;summary();save();inp.focus()}),x)});
  $('pageinfo').textContent=`Page ${page+1} of ${pages()}`;$('prev').disabled=page===0;$('next').disabled=page>=pages()-1;summary()}
 function addRows(items){let added=0,dup=0;const wrong=[];for(const [reg,m] of items){const r=norm(reg),mark=String(m??'').trim().toUpperCase();if(!r)continue;
  if(r.length!==10){wrong.push(String(reg).trim());continue}
@@ -152,7 +160,7 @@ async function readPdf(f){$('preview').hidden=true;$('status').textContent='Read
  finally{if(w)await w.terminate()}}
 $('prev').onclick=()=>go(page-1);$('next').onclick=()=>go(page+1);
 function reset(fields){fields.forEach(i=>$(i).value='');list=[];page=0;$('paste').value=$('file').value=$('status').textContent='';$('preview').hidden=true;$('preview').removeAttribute('src');
- if(fields.includes('date'))$('date').value=today();if(fields.includes('year'))$('year').value=new Date().getFullYear();if(fields.includes('copy'))$('copy').value='ORIGINAL';render();save();scrollTo(0,0)}
+ if(fields.includes('date'))$('date').value=today();if(fields.includes('year'))$('year').value=new Date().getFullYear();render();save();scrollTo(0,0)}
 $('nomarks').onclick=()=>{if(confirm('Delete ALL marks? Register numbers are kept. This cannot be undone.')){list.forEach(r=>r.m='');page=0;render();save()}};
 $('nextcourse').onclick=()=>{if(confirm('Start the next course? All details, register numbers and marks will be deleted (teacher name is kept). Download the PDF first. This cannot be undone.'))reset(F.filter(i=>i!=='teacher'))};
 $('wipe').onclick=()=>{if(confirm('Clear EVERYTHING, including teacher name? This cannot be undone.')){reset(F);try{localStorage.removeItem(KEY)}catch(e){}}};
@@ -182,7 +190,7 @@ function makePdf(){const pages=[],sheets=[];for(let i=0;i<list.length;i+=PER)she
   if(f){const t=total(rows);text(fig(String(t)),x+110,ty,9,{b:1,c:1});text(words2(t),x+197,ty,9,{b:1,c:1,max:124})}
   let y=ys.at(-1)+16;text('Name',x+105,y,9,{u:1});text('Signature',x+200,y,9,{u:1});
   [['Addl. Examiner',v('teacher')],['Chief Examiner',''],['Chairman',''],['Date',f?dt:'']].forEach(([k,val])=>{y+=18;text(k,x,y,9,{b:1});text(':',x+82,y);text(val,x+92,y,9,{max:100})})}
- for(let i=0;i<sheets.length;i+=2){o=['0.7 w'];text($('copy').value,306,34,11,{c:1,u:1});form(32,sheets[i]);form(318,sheets[i+1]);pages.push(o.join('\n'))}
+ for(let i=0;i<sheets.length;i+=2){o=['0.7 w'];form(32,sheets[i]);form(318,sheets[i+1]);pages.push(o.join('\n'))}
  const objs=['<< /Type /Catalog /Pages 2 0 R >>','',...['Helvetica','Helvetica-Bold'].map(n=>`<< /Type /Font /Subtype /Type1 /BaseFont /${n} /Encoding /WinAnsiEncoding >>`)],kids=[];
  pages.forEach(c=>{const n=objs.length+1;kids.push(n+' 0 R');objs.push(`<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> /Contents ${n+1} 0 R >>`,`<< /Length ${c.length} >>\nstream\n${c}\nendstream`)});
  objs[1]=`<< /Type /Pages /Kids [${kids.join(' ')}] /Count ${kids.length} >>`;
