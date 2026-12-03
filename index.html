@@ -30,7 +30,7 @@ td input{margin:0;padding:4px}.bad{border-color:#c00;background:#fee}#sum{font-w
 <button id="add">Add these numbers</button><button id="clear">Clear list and marks</button></section>
 <section><h2>3. Marks</h2><p>Type the mark and press Tab, Down arrow or Enter to go to the next student. Up arrow goes back. Type AB for absent.</p>
 <table><thead><tr><th>No.</th><th>Register number</th><th style="width:90px">Mark</th><th>In words</th><th></th></tr></thead><tbody id="rows"></tbody></table>
-<div id="sum"></div><button class="p" id="pdf">Download PDF</button>
+<div><button id="prev">Previous page</button><span id="pageinfo" style="margin-right:6px"></span><button id="next">Next page</button></div><div id="sum"></div><button class="p" id="pdf">Download PDF</button>
 <p>Your entries are saved in this browser only. Photos and PDFs are read on this device; internet is needed only to load the readers.</p></section>
 </main>
 <script>
@@ -43,15 +43,30 @@ const fig=m=>m===''||m==='AB'?m:String(+m).padStart(2,'0');
 const words=m=>!valid(m)||m===''?'':m==='AB'?'Absent':[...fig(m)].map(c=>W[c]).join(' ');
 const total=a=>a.reduce((s,r)=>s+(valid(r.m)&&/^\d+$/.test(r.m)?+r.m:0),0);
 function save(){try{localStorage.setItem(KEY,JSON.stringify({f:Object.fromEntries(F.map(i=>[i,$(i).value])),list}))}catch(e){}}
-function summary(){$('exam').textContent=$('sem').value?`Heading: ${$('sem').value} Degree Examination ${$('month').value} ${$('year').value}`:'';const done=list.filter(r=>r.m!==''&&valid(r.m)).length;$('sum').textContent=`Students: ${list.length} | Entered: ${done} | Total marks: ${total(list)}`;
- document.querySelectorAll('#rows tr').forEach((tr,i)=>{tr.querySelector('input').classList.toggle('bad',!valid(list[i].m));tr.cells[3].textContent=words(list[i].m)})}
-function render(){$('rows').textContent='';list.forEach((r,i)=>{const tr=$('rows').insertRow();tr.insertCell().textContent=i+1;tr.insertCell().textContent=r.r;
+const SIZE=50;let page=0;
+const norm=v=>{const r=String(v??'').toUpperCase().replace(/[^A-Z0-9]/g,'');return r.length===10?r.slice(0,-3)+r.slice(-3).replace(/O/g,'0').replace(/[IL]/g,'1'):r};
+const order=()=>list.sort((a,b)=>a.r.localeCompare(b.r,'en',{numeric:true}));
+const pages=()=>Math.max(1,Math.ceil(list.length/SIZE));
+function summary(){$('exam').textContent=$('sem').value?`Heading: ${$('sem').value} Degree Examination ${$('month').value} ${$('year').value}`:'';
+ const done=list.filter(r=>r.m!==''&&valid(r.m)).length,part=list.slice(page*SIZE,(page+1)*SIZE);
+ $('sum').textContent=`Students: ${list.length} | Entered: ${done} | This page total: ${total(part)} | Total marks: ${total(list)}`;
+ document.querySelectorAll('#rows tr').forEach((tr,i)=>{tr.querySelector('input').classList.toggle('bad',!valid(part[i].m));tr.cells[3].textContent=words(part[i].m)})}
+function go(n,last){page=n;render();const a=document.querySelectorAll('#rows input'),el=a[last?a.length-1:0];el?.focus();el?.select()}
+function render(){page=Math.max(0,Math.min(page,pages()-1));$('rows').textContent='';
+ list.slice(page*SIZE,(page+1)*SIZE).forEach((r,i)=>{const n=page*SIZE+i,tr=$('rows').insertRow();tr.insertCell().textContent=n+1;tr.insertCell().textContent=r.r;
  const inp=document.createElement('input');inp.value=r.m;inp.setAttribute('aria-label','Mark for '+r.r);tr.insertCell().append(inp);tr.insertCell();
  inp.oninput=()=>{r.m=inp.value.trim().toUpperCase();summary();save()};
  inp.onkeydown=e=>{const down=e.key==='Enter'||e.key==='ArrowDown'||(e.key==='Tab'&&!e.shiftKey),up=e.key==='ArrowUp'||(e.key==='Tab'&&e.shiftKey);if(!down&&!up)return;
-  const next=(down?tr.nextElementSibling:tr.previousElementSibling)?.querySelector('input');if(next){e.preventDefault();next.focus();next.select()}else if(e.key!=='Tab')e.preventDefault()};
- const x=document.createElement('button');x.textContent='Remove';x.style.margin=0;x.onclick=()=>{if(confirm('Remove '+r.r+'?')){list.splice(i,1);render();save()}};tr.insertCell().append(x)});summary()}
-function addRows(items){let n=0;for(const [reg,m] of items){const r=String(reg).trim().toUpperCase();if(r&&!list.some(x=>x.r===r)){list.push({r,m:String(m??'').trim().toUpperCase()});n++}}list.sort((a,b)=>a.r.localeCompare(b.r,'en',{numeric:true}));render();save();return n}
+  const next=(down?tr.nextElementSibling:tr.previousElementSibling)?.querySelector('input');
+  if(next){e.preventDefault();next.focus();next.select()}else if(down&&page<pages()-1){e.preventDefault();go(page+1)}else if(up&&page>0){e.preventDefault();go(page-1,true)}else if(e.key!=='Tab')e.preventDefault()};
+ const x=document.createElement('button');x.textContent='Remove';x.style.margin=0;x.onclick=()=>{if(confirm('Remove '+r.r+'?')){list.splice(n,1);render();save()}};tr.insertCell().append(x)});
+ $('pageinfo').textContent=`Page ${page+1} of ${pages()}`;$('prev').disabled=page===0;$('next').disabled=page>=pages()-1;summary()}
+function addRows(items){let added=0,dup=0;const wrong=[];for(const [reg,m] of items){const r=norm(reg),mark=String(m??'').trim().toUpperCase();if(!r)continue;
+ if(r.length!==10){wrong.push(String(reg).trim());continue}
+ const old=list.find(x=>x.r===r);if(old){dup++;if(!old.m)old.m=mark}else{list.push({r,m:mark});added++}}
+ order();page=0;render();save();
+ const msg=`${added} register numbers added.`+(dup?`\n${dup} duplicates skipped.`:'')+(wrong.length?`\n${wrong.length} rejected (not 10 characters): ${wrong.slice(0,5).join(', ')}${wrong.length>5?' ...':''}`:'');
+ return {added,dup,wrong,msg}}
 function pick(grid){let col=-1,mc=-1,start=0;
  for(let i=0;i<Math.min(grid.length,15)&&col<0;i++){const row=Array.from(grid[i]||[],v=>String(v??'').toLowerCase());const c=row.findIndex(v=>/reg/.test(v)&&!/\d/.test(v));if(c>=0){col=c;start=i+1;mc=row.findIndex(v=>/^marks?\b/.test(v))}}
  const isReg=v=>/^(?=.*[A-Za-z])(?=.*\d)[A-Za-z0-9\/-]{5,}$/.test(String(v??'').trim());
@@ -67,10 +82,11 @@ async function readXlsx(buf){const u=new Uint8Array(buf),v=new DataView(buf);let
  const sh=await xml(first);return tags(sh,'row').map(row=>{const out=[];tags(row,'c').forEach((c,i)=>{const ref=c.getAttribute('r');let k=i;if(ref)k=[...ref.match(/^[A-Z]+/)[0]].reduce((a,ch)=>a*26+ch.charCodeAt(0)-64,0)-1;
   const t=c.getAttribute('t'),val=tags(c,'v')[0]?.textContent;out[k]=t==='s'?str[+val]:t==='inlineStr'?tags(c,'t').map(x=>x.textContent).join(''):val});return out})}
 $('file').onchange=async e=>{const f=e.target.files[0];if(!f)return;if(f.type.startsWith('image/')){e.target.value='';return readPhoto(f)}if(/\.pdf$/i.test(f.name)){e.target.value='';return readPdf(f)}$('preview').hidden=true;$('status').textContent='';try{const grid=/\.xlsx$/i.test(f.name)?await readXlsx(await f.arrayBuffer()):(await f.text()).split(/\r?\n/).map(l=>l.split(/[,;\t]/).map(s=>s.replace(/^"|"$/g,'')));
- const found=pick(grid);if(!found.length)alert('No register numbers found. Put them in one column headed "Register Number".');else{const n=addRows(found);alert(n+' register numbers added.')}}catch(err){alert('Could not read this file. Save it as .xlsx or .csv and try again.')}e.target.value=''};
-$('add').onclick=()=>{addRows($('paste').value.split(/[\n,]+/).map(r=>[r,'']));$('paste').value='';$('preview').hidden=true;$('status').textContent=''};
+ const found=pick(grid);if(!found.length)alert('No register numbers found. Put them in one column headed "Register Number".');else{alert(addRows(found).msg)}}catch(err){alert('Could not read this file. Save it as .xlsx or .csv and try again.')}e.target.value=''};
+$('add').onclick=()=>{const items=$('paste').value.split(/[\n,;\t]+/).flatMap(v=>norm(v).length>10?v.trim().split(/\s+/):[v]);
+ const res=addRows(items.map(r=>[r,'']));alert(res.msg);$('paste').value=res.wrong.join('\n');$('preview').hidden=true;$('status').textContent=''};
 const digit={O:'0',Q:'0',D:'0',I:'1',L:'1',Z:'2',S:'5',B:'8'};
-function fromText(t){const out=[];for(const ln of t.toUpperCase().split('\n'))for(const w of ln.split(/[^A-Z0-9]+/)){if(w.length<8||w.length>15)continue;
+function fromText(t){const out=[];for(const ln of t.toUpperCase().split('\n'))for(const w of ln.split(/[^A-Z0-9]+/)){if(w.length!==10)continue;
  const r=w.slice(0,-3)+w.slice(-3).replace(/[OQDILZSB]/g,c=>digit[c]);if(/^[A-Z0-9]*[A-Z][A-Z0-9]*\d{3}$/.test(r)&&!/^[A-Z]{2,3}\d[A-Z]{2}\d{3}$/.test(r))out.push(r)}
  return [...new Set(out)].sort((a,b)=>a.localeCompare(b,'en',{numeric:true}))}
 const loadOcr=()=>window.Tesseract?Promise.resolve():new Promise((ok,no)=>{const s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js';s.onload=ok;s.onerror=()=>{s.remove();no()};document.head.append(s)});
@@ -100,6 +116,7 @@ async function readPdf(f){$('preview').hidden=true;$('status').textContent='Read
   show([...new Set(all)].sort((a,b)=>a.localeCompare(b,'en',{numeric:true})))}
  catch(err){console.error(err);$('status').textContent='Could not read the PDF. Check your internet connection and that the file has no password.'}
  finally{if(w)await w.terminate()}}
+$('prev').onclick=()=>go(page-1);$('next').onclick=()=>go(page+1);
 $('clear').onclick=()=>{if(confirm('Clear all register numbers and marks?')){list=[];render();save()}};
 
 /* PDF: US Letter, two forms per page */
@@ -137,12 +154,12 @@ const words2=n=>[...fig(String(n))].map(c=>W[c]).join(' ');
 $('pdf').onclick=()=>{
  if(!list.length)return alert('Add register numbers first.');
  const need={teacher:'Teacher name',date:'Date',qp:'QP code',sem:'Semester',code:'Course code',month:'Exam month'};for(const k in need)if(!$(k).value.trim())return alert('Enter: '+need[k]);
- const bad=list.filter(r=>r.m===''||!valid(r.m));if(bad.length)return alert(`${bad.length} mark(s) are missing or invalid. First: ${bad[0].r}`);
+ const bad=list.filter(r=>r.m===''||!valid(r.m));if(bad.length){page=Math.floor(list.indexOf(bad[0])/SIZE);render();return alert(`${bad.length} mark(s) are missing or invalid. First: ${bad[0].r}`)};
  if([...F.map(i=>$(i).value),...list.map(r=>r.r)].some(s=>/[^\x20-\x7e]/.test(s)))return alert('Please use English letters and numbers only (no special symbols).');
  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([makePdf()],{type:'application/pdf'}));a.download=`Marksheet ${$('code').value} ${$('date').value}.pdf`.replace(/[^\w .-]/g,'');a.click()};
 
 let saved={};try{saved=JSON.parse(localStorage.getItem(KEY))||{}}catch(e){}
 F.forEach(i=>{if(saved.f?.[i])$(i).value=saved.f[i];$(i).addEventListener('input',()=>{save();summary()})});
 $('date').value=today();if(!$('year').value)$('year').value=new Date().getFullYear();
-list=saved.list||[];render();summary();
+list=[];for(const x of saved.list||[]){const r=norm(x.r),old=list.find(y=>y.r===r);if(!old)list.push({r,m:x.m});else if(!old.m)old.m=x.m}order();render();summary();
 </script></body></html>
