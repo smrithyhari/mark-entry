@@ -1,27 +1,48 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Mark Entry</title>
 <style>
-body{font-family:system-ui,sans-serif;margin:0;padding:16px;background:#f3f5f8;color:#17202a}
-main{max-width:820px;margin:auto}h1{font-size:22px}
-section{background:#fff;border:1px solid #dde2e8;border-radius:8px;padding:16px;margin-bottom:12px}h2{font-size:16px;margin:0 0 10px}
-.g{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px}label{font-size:13px;display:block}
-input,textarea,select{width:100%;box-sizing:border-box;padding:7px;font:inherit;border:1px solid #bbc3cd;border-radius:5px;margin-top:3px}
-button{padding:8px 14px;font:inherit;border:1px solid #1d4ed8;border-radius:5px;background:#fff;color:#1d4ed8;cursor:pointer;margin:6px 6px 0 0}
-button.p{background:#1d4ed8;color:#fff}table{width:100%;border-collapse:collapse}td,th{border:1px solid #ccd3dc;padding:4px 6px;text-align:left;font-size:14px}
-td input{margin:0;padding:4px}.bad{border-color:#c00;background:#fee}#sum{font-weight:600;margin:10px 0}p{font-size:13px;color:#4b5563}
-button:disabled{opacity:.45}
-@media (max-width:600px){
-body{padding:8px}h1{font-size:19px}section{padding:12px}.g{grid-template-columns:1fr}
-input,select,textarea{font-size:16px;min-height:44px}
-button{min-height:44px;font-size:15px}#add,#clear,#pdf,#nomarks,#nextcourse,#wipe{width:100%;margin-right:0}
-table,tbody{display:block}thead{display:none}
-#rows tr{display:grid;grid-template-columns:34px 1fr 90px;align-items:center;column-gap:8px;border:1px solid #ccd3dc;border-radius:8px;padding:8px;margin-bottom:8px}
-#rows td{border:0;padding:0}#rows td:nth-child(2){font-weight:600;overflow-wrap:anywhere}#rows td:nth-child(3) input{text-align:center;font-size:18px}
-#rows td:nth-child(4){grid-column:1/-1;min-height:20px;padding:4px 0}#rows td:nth-child(5){grid-column:1/-1;display:flex;gap:6px}
-#rows td:nth-child(5) button{flex:1;margin:0!important;padding:6px 4px;font-size:14px}}
-</style></head><body><main>
-<h1>Mark Entry and Mark Sheet PDF</h1>
-<section><h2>1. Examination details</h2><div class="g">
+:root{--ink:#14213d;--mute:#5d6b82;--line:#e3e8f0;--brand:#1e3a8a;--brand2:#2f55c4;--bg:#f4f6fb;--danger:#b42318}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color-scheme:light}
+header{background:linear-gradient(135deg,var(--brand),var(--brand2));color:#fff;padding:28px 16px 56px;text-align:center}
+h1{font-size:clamp(21px,5vw,28px);margin:0;letter-spacing:-.01em}header p{margin:6px 0 0;opacity:.85}
+main{max-width:880px;margin:-32px auto 0;padding:0 12px 24px}
+section{background:#fff;border:1px solid var(--line);border-radius:16px;padding:clamp(16px,4vw,28px);margin-bottom:18px;box-shadow:0 4px 18px rgba(20,33,61,.06)}
+h2{font-size:17px;margin:0 0 18px;display:flex;align-items:center;gap:10px}
+h2 b{width:28px;height:28px;border-radius:50%;background:#e8eefc;color:var(--brand);display:grid;place-items:center;font-size:14px}
+.g{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:16px}
+label{display:block;font-size:13px;font-weight:600;color:var(--mute)}
+input,select,textarea{display:block;width:100%;min-height:46px;margin-top:6px;padding:10px 12px;font:inherit;font-size:16px;font-weight:400;color:var(--ink);background:#fff;border:1px solid #cbd3e1;border-radius:10px}
+input[type=file]{border-style:dashed;background:#f8faff;font-size:14px}
+input:focus,select:focus,textarea:focus,button:focus-visible{outline:3px solid #b9cbff;outline-offset:1px;border-color:var(--brand2)}
+#paste{margin-bottom:12px}label+label,#preview~label{display:block;margin-top:18px}.g label+label{margin-top:0}
+#exam:not(:empty){margin:18px 0 0;padding:12px 14px;background:#eef3ff;border-radius:10px;color:var(--brand);font-weight:600}
+#status:not(:empty){margin-top:10px;font-size:13px;color:var(--brand)}#preview{max-width:100%;max-height:380px;margin-top:12px;border-radius:10px}
+button{min-height:44px;padding:9px 18px;font:inherit;font-weight:600;color:var(--brand);background:#fff;border:1px solid #c5cfe4;border-radius:10px;cursor:pointer}
+button:hover:not(:disabled){background:#f1f5ff}button:disabled{opacity:.4;cursor:default}
+button.p{background:var(--brand);border-color:var(--brand);color:#fff}button.p:hover:not(:disabled){background:var(--brand2)}
+button.d{color:var(--danger);border-color:#f0c6c2}button.d:hover:not(:disabled){background:#fff3f2}
+.bar{display:flex;flex-wrap:wrap;gap:10px}.hint,p.note{font-size:13px;color:var(--mute);margin:0 0 16px}p.note{margin:14px 0 0}
+table,tbody{display:block;width:100%}
+#rows tr{display:grid;grid-template-columns:30px minmax(0,1fr) 84px;grid-template-areas:"no reg mark" "no words mark" "act act act";column-gap:10px;align-items:center;padding:14px 0;border-top:1px solid var(--line)}
+#rows td{display:block;padding:0}
+#rows td:nth-child(1){grid-area:no;color:var(--mute);font-size:13px}
+#rows td:nth-child(2){grid-area:reg;font-weight:700;letter-spacing:.02em;overflow-wrap:anywhere;align-self:end}
+#rows td:nth-child(3){grid-area:mark}#rows td:nth-child(3) input{margin:0;text-align:center;font-size:20px;font-weight:700}
+#rows td:nth-child(4){grid-area:words;min-height:22px;color:var(--brand2);font-size:14px;align-self:start}
+#rows td:nth-child(5){grid-area:act;display:flex;justify-content:flex-end;gap:6px;margin-top:8px}
+#rows button{min-height:36px;padding:5px 12px;font-size:13px;font-weight:500}
+input.bad{border-color:var(--danger)!important;background:#fff1f0}
+.pager{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:16px 0;font-size:14px;color:var(--mute)}
+#sum{background:#eef3ff;border-radius:10px;padding:14px;font-weight:600;color:var(--brand);margin-bottom:14px;text-align:center}
+#pdf{width:100%;min-height:52px;font-size:17px}
+@media (min-width:700px){
+#rows tr{grid-template-columns:34px 130px minmax(0,1fr) 84px auto;grid-template-areas:"no reg words mark act";padding:10px 0}
+#rows td:nth-child(2),#rows td:nth-child(4){align-self:center}#rows td:nth-child(5){margin:0}}
+@media (max-width:520px){
+.g{grid-template-columns:1fr}.bar button{flex:1 1 100%}#rows td:nth-child(5) button{flex:1;padding:5px 4px}.pager button{padding:8px 12px}}
+</style></head><body><header><h1>Mark Entry &amp; Mark Sheet</h1><p>Enter marks and download the PDF</p></header><main>
+<section><h2><b>1</b>Examination details</h2><div class="g">
 <label>Teacher name<input id="teacher"></label>
 <label>Date<input id="date" type="date"></label>
 <label>QP code<input id="qp"></label>
@@ -33,16 +54,17 @@ table,tbody{display:block}thead{display:none}
 <label>Maximum mark<input id="max" inputmode="numeric" placeholder="optional"></label>
 <label>Copy type<select id="copy"><option>ORIGINAL</option><option>DUPLICATE</option></select></label>
 </div><p id="exam"></p></section>
-<section><h2>2. Register numbers</h2>
+<section><h2><b>2</b>Register numbers</h2>
 <label>Upload an Excel file (.xlsx), CSV, PDF or photo of printed numbers (PDF and photos need internet)<input type="file" id="file" accept=".xlsx,.csv,.txt,.pdf,image/*"></label>
-<div id="status" role="status" style="font-size:13px;margin-top:6px"></div><img id="preview" alt="Uploaded register number list" style="max-width:100%;max-height:420px" hidden>
-<label style="margin-top:8px">Check photo results here, or paste, one per line<textarea id="paste" rows="6"></textarea></label>
-<button id="add">Add these numbers</button><button id="clear">Delete all register numbers and marks</button></section>
-<section><h2>3. Marks</h2><p>Type the mark and press Tab, Down arrow or Enter to go to the next student. Up arrow goes back. For absent students, press Absent.</p>
-<table><thead><tr><th>No.</th><th>Register number</th><th style="width:90px">Mark</th><th>In words</th><th></th></tr></thead><tbody id="rows"></tbody></table>
-<div><button id="prev">Previous page</button><span id="pageinfo" style="margin-right:6px"></span><button id="next">Next page</button></div><div id="sum"></div><button class="p" id="pdf">Download PDF</button><button id="nomarks">Delete all marks</button>
-<div style="margin-top:10px;border-top:1px solid #dde2e8;padding-top:6px"><button id="nextcourse">Next course</button><button id="wipe" style="color:#b00020;border-color:#b00020">Clear everything</button></div>
-<p>Your entries are saved in this browser only. Photos and PDFs are read on this device; internet is needed only to load the readers.</p></section>
+<div id="status" role="status"></div><img id="preview" alt="Uploaded register number list" hidden>
+<label>Check photo results here, or paste, one per line<textarea id="paste" rows="6"></textarea></label>
+<div class="bar"><button class="p" id="add">Add these numbers</button></div></section>
+<section><h2><b>3</b>Marks</h2><p class="hint">Press Enter, Tab or Down arrow for the next student.</p>
+<table><tbody id="rows"></tbody></table>
+<div class="pager"><button id="prev">&larr; Previous</button><span id="pageinfo"></span><button id="next">Next &rarr;</button></div>
+<div id="sum"></div><button class="p" id="pdf">Download PDF</button>
+<p class="note">Entries are saved only in this browser. Photos and PDFs are read on this device; internet is needed to load the readers.</p></section>
+<section><h2>Manage data</h2><div class="bar"><button class="p" id="nextcourse">Next course</button><button class="d" id="nomarks">Delete all marks</button><button class="d" id="clear">Delete all register numbers and marks</button><button class="d" id="wipe">Clear everything</button></div></section>
 </main>
 <script>
 const $=id=>document.getElementById(id),F=['teacher','date','qp','sem','month','year','code','cname','max','copy'],PER=25,KEY='markEntry';
@@ -70,8 +92,8 @@ function render(){page=Math.max(0,Math.min(page,pages()-1));$('rows').textConten
  inp.onkeydown=e=>{const down=e.key==='Enter'||e.key==='ArrowDown'||(e.key==='Tab'&&!e.shiftKey),up=e.key==='ArrowUp'||(e.key==='Tab'&&e.shiftKey);if(!down&&!up)return;
   const next=(down?tr.nextElementSibling:tr.previousElementSibling)?.querySelector('input');
   if(next){e.preventDefault();next.focus();next.select()}else if(down&&page<pages()-1){e.preventDefault();go(page+1)}else if(up&&page>0){e.preventDefault();go(page-1,true)}else if(e.key!=='Tab')e.preventDefault()};
- const x=document.createElement('button');x.textContent='Remove';x.style.margin=0;x.onclick=()=>{if(confirm('Delete '+r.r+' and its mark?')){list.splice(n,1);render();save()}};const cell=tr.insertCell();x.textContent='Delete student';
- const m=document.createElement('button');m.textContent='Delete mark';m.style.margin='0 6px 0 0';m.onclick=()=>{r.m='';inp.value='';summary();save();inp.focus()};const ab=document.createElement('button');ab.textContent='Absent';ab.style.margin='0 6px 0 0';ab.onclick=()=>{r.m=inp.value='AB';summary();save()};cell.append(ab,m,x)});
+ const x=document.createElement('button');x.textContent='Remove';x.className='d';x.onclick=()=>{if(confirm('Delete '+r.r+' and its mark?')){list.splice(n,1);render();save()}};const cell=tr.insertCell();x.textContent='Delete student';
+ const m=document.createElement('button');m.textContent='Delete mark';m.onclick=()=>{r.m='';inp.value='';summary();save();inp.focus()};const ab=document.createElement('button');ab.textContent='Absent';ab.onclick=()=>{r.m=inp.value='AB';summary();save()};cell.append(ab,m,x)});
  $('pageinfo').textContent=`Page ${page+1} of ${pages()}`;$('prev').disabled=page===0;$('next').disabled=page>=pages()-1;summary()}
 function addRows(items){let added=0,dup=0;const wrong=[];for(const [reg,m] of items){const r=norm(reg),mark=String(m??'').trim().toUpperCase();if(!r)continue;
  if(r.length!==10){wrong.push(String(reg).trim());continue}
